@@ -43,6 +43,8 @@ export const getLocation = async (req, res) => {
   const city = req.query.city;
 
   const data = await axios.get(
+    // `https://nominatim.openstreetmap.org/search?q=${city}&format=jsonv2&limit=5`,
+    //  `https://photon.komoot.io/api/?q=${city}&limit=5`
     `https://api.openweathermap.org/geo/1.0/direct?q=${city}&limit=5&appid=${API_KEY}`,
   );
   // console.log("location", data.data);

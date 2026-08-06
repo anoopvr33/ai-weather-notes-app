@@ -46,8 +46,8 @@ export const createNote = async (req, res) => {
     }
 
     const [result] = await db.query(
-      "INSERT INTO notes(user_id,title,content) VALUES(?,?,?)",
-      [req.user.id, title, content],
+      "INSERT INTO notes(user_id,title,content,task) VALUES(?,?,?,?)",
+      [req.user.id, title, content, 0],
     );
 
     res.status(201).json({
@@ -62,13 +62,13 @@ export const createNote = async (req, res) => {
 // Update note
 export const updateNote = async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, task } = req.body;
 
     const [result] = await db.query(
       `UPDATE notes
-             SET title=?, content=?
+             SET title=?, content=?, task=?
              WHERE id=? AND user_id=?`,
-      [title, content, req.params.id, req.user.id],
+      [title, content, task, req.params.id, req.user.id],
     );
 
     if (result.affectedRows === 0) {

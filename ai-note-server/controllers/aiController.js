@@ -1,11 +1,14 @@
 import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: "AIzaSyBHUnzBunyay3ZowbKQGGN6rpBO-4wRR44",
+  // apiKey: process.env.GEMINI_API_KEY,
 });
 
 // Summarize Note
 export const summarize = async (req, res) => {
+  console.log("Ai reached");
+
   try {
     const { content } = req.body;
 
@@ -32,6 +35,8 @@ export const summarize = async (req, res) => {
 
 // Improve Note
 export const improve = async (req, res) => {
+  console.log("Ai improve reached");
+
   try {
     const { content } = req.body;
 
@@ -75,9 +80,11 @@ export const improve = async (req, res) => {
 
 // Generate Title
 export const generateTitle = async (req, res) => {
+  console.log("Ai title reached");
+
   try {
     const { content } = req.body;
-
+    console.log("hai it work");
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: `Generate a short, meaningful title (maximum 6 words) for the following note:
@@ -113,8 +120,12 @@ ${content}`,
 
 // Weather Advice
 export const weatherAdvice = async (req, res) => {
+  console.log("Ai advise reached");
+
   try {
     const { temperature, humidity, condition } = req.body;
+
+    console.log("Ai advise reached two", temperature, humidity, condition);
 
     const prompt = `
 Temperature: ${temperature}°C
@@ -133,6 +144,8 @@ Return only 3 bullet points.
       model: "gemini-2.5-flash",
       contents: prompt,
     });
+
+    console.log("ai advise response", response.text);
 
     res.json({
       result: response.text,

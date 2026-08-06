@@ -1,9 +1,9 @@
 import api from "@/services/baseUrl";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
-export const useDebouce = (value, delay = 500) => {
-  const [debouncedValue, setDebouncedValue] = useState("");
-  const [cities, setCities] = useState(null);
+export const useDebouce = (value: string, delay = 500) => {
+  const [debouncedValue, setDebouncedValue] = useState<string>("");
+  const [cities, setCities] = useState<unknown[]>([]);
 
   useEffect(() => {
     if (!debouncedValue.trim()) return;
@@ -14,6 +14,8 @@ export const useDebouce = (value, delay = 500) => {
           .then((res) => {
             console.log("weather location", res.data);
             setCities(res.data);
+
+            console.log("my search city", res);
           });
       } catch (err) {
         console.error(err);
@@ -24,8 +26,8 @@ export const useDebouce = (value, delay = 500) => {
   }, [debouncedValue]);
 
   useEffect(() => {
-
-    if(value.trim() === "") {
+    if (value.trim() === "") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCities([]);
       return;
     }
@@ -38,6 +40,10 @@ export const useDebouce = (value, delay = 500) => {
       clearTimeout(handler);
     };
   }, [value, delay]);
+
+  // const cities = citiess?.features?.map(
+  //   (feature, ind) => feature.properties.city,
+  // );
 
   console.log("debouncedValue", cities);
 

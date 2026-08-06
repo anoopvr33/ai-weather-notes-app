@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import db from "../config/db.js";
 // const db = require("../config/db");
+import { googleLogin } from "../controllers/authController.js";
+// import jwt from "jsonwebtoken";
 
 const router = express.Router();
 
@@ -10,6 +12,27 @@ const router = express.Router();
 POST
 /api/auth/register
 */
+
+router.get("/me", (req, res) => {
+  console.log(" me reached");
+  try {
+    const token = req.cookies.token;
+
+    if (!token) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const user = jwt.verify(token, process.env.JWT_SECRET);
+
+    res.json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    });
+  } catch (err) {
+    res.status(401).json({ message: "Invalid Token" });
+  }
+});
 
 router.post("/register", async (req, res) => {
   try {
@@ -80,6 +103,7 @@ router.post("/login", async (req, res) => {
       {
         id: user.id,
         email: user.email,
+        name: user.name,
       },
       process.env.JWT_SECRET,
       {
@@ -87,20 +111,45 @@ router.post("/login", async (req, res) => {
       },
     );
 
-    res.json({
-      token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      },
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
+
+    res.status(201).json({
+      message: "Login successful",
+    });
+
+    // res.json({
+    //   token,
+    //   user: {
+    //     id: user.id,
+    //     name: user.name,
+    //     email: user.email,
+    //   },
+    // });
   } catch (err) {
     res.status(500).json({
       message: err.message,
     });
   }
 });
+
+router.post("/logout", (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  });
+
+  return res.status(200).json({
+    message: "Logged out successfully",
+  });
+});
+
+router.post("/google", googleLogin);
 
 export default router;
 // module.exports = router;

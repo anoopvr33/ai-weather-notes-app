@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: ./ai-note-server
+      dockerfile: Dockerfile
+
+    container_name: backend
+
+    ports:
+      - "5000:5000"
+
+    env_file:
+      - ./ai-note-server/.env
+
+    depends_on:
+      - mysql
+
+  frontend:
+    build:
+      context: ./ai-none-client
+      dockerfile: Dockerfile
+
+    container_name: frontend
+
+    ports:
+      - "3000:3000"
+
+    env_file:
+      - ./ai-none-client/.env
+
+    depends_on:
+      - backend
+
+  mysql:
+    image: mysql:8.4
+
+    container_name: mysql
+
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: "@Anoopvr.33."
+      MYSQL_DATABASE: ai_notes
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d
+
+volumes:
+  mysql_data:

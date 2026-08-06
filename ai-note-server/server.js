@@ -6,28 +6,42 @@ import noteRoutes from "./routes/notes.js";
 import weatherRoutes from "./routes/weather.js";
 import aiRoutes from "./routes/ai.js";
 import db from "./config/db.js";
-
+import cookieParser from "cookie-parser";
 
 // const authRoutes = require("./routes/auth");
 
 const app = express();
 
-app.use(cors());
 app.use(express.json());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
 
-async function connectDB() {
-  try {
-    await db.query("SELECT 1");
+app.use(cookieParser());
 
-    console.log("✅ Database connected");
-  } catch (err) {
-    console.error("❌ Database connection failed", err);
+async function connectDB(retries = 10) {
+  while (retries > 0) {
+    try {
+      await db.query("SELECT 1");
+      console.log("✅ Database connected");
+      return;
+    } catch (err) {
+      retries--;
 
-    process.exit(1);
+      console.log(`⏳ Waiting for MySQL... (${10 - retries}/10)`);
+
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
   }
+
+  console.error("❌ Could not connect to MySQL");
+  process.exit(1);
 }
 
-connectDB();
+await connectDB();
 
 // app.use(routes);
 
@@ -35,9 +49,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/notes", noteRoutes);
 app.use("/api/weather", weatherRoutes);
 app.use("/api/ai", aiRoutes);
-
-
-
 
 app.use((req, res) => {
   console.log(`❌ Route not found: ${req.method} ${req.originalUrl}`);
